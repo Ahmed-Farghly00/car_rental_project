@@ -1,0 +1,46 @@
+from reportlab.lib import colors
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.enums import TA_CENTER
+from reportlab.lib.units import mm
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak, KeepTogether
+from reportlab.pdfbase.ttfonts import TTFont
+from reportlab.pdfbase import pdfmetrics
+from reportlab.lib.colors import HexColor
+
+out='/mnt/data/car_rental_project/Project_Report.pdf'
+doc=SimpleDocTemplate(out,pagesize=A4,rightMargin=18*mm,leftMargin=18*mm,topMargin=17*mm,bottomMargin=17*mm)
+styles=getSampleStyleSheet()
+styles.add(ParagraphStyle(name='CoverTitle',parent=styles['Title'],fontName='Helvetica-Bold',fontSize=24,leading=29,textColor=HexColor('#142844'),alignment=TA_CENTER,spaceAfter=8))
+styles.add(ParagraphStyle(name='Sub',parent=styles['Normal'],fontSize=10,leading=15,textColor=HexColor('#62718a'),alignment=TA_CENTER,spaceAfter=16))
+styles.add(ParagraphStyle(name='H',parent=styles['Heading2'],fontSize=15,leading=19,textColor=HexColor('#214c73'),spaceBefore=12,spaceAfter=7))
+styles.add(ParagraphStyle(name='Body2',parent=styles['BodyText'],fontSize=9.3,leading=14,spaceAfter=6))
+styles.add(ParagraphStyle(name='Small2',parent=styles['BodyText'],fontSize=8,leading=11,textColor=HexColor('#526078')))
+P=Paragraph
+story=[]
+story += [Spacer(1,20*mm),P('CAR RENTAL SYSTEM',styles['CoverTitle']),P('Database Systems Final Project · Alexandria National University',styles['Sub'])]
+cover=Table([[P('<b>Project scope</b><br/>A relational database and connected PHP/MySQL website for managing a multi-office car-rental company.',styles['Body2'])]],colWidths=[165*mm])
+cover.setStyle(TableStyle([('BACKGROUND',(0,0),(-1,-1),HexColor('#eef3f8')),('BOX',(0,0),(-1,-1),0.7,HexColor('#d7e1ed')),('LEFTPADDING',(0,0),(-1,-1),14),('RIGHTPADDING',(0,0),(-1,-1),14),('TOPPADDING',(0,0),(-1,-1),13),('BOTTOMPADDING',(0,0),(-1,-1),8)]))
+story += [cover,Spacer(1,14*mm),P('Prepared by',styles['H'])]
+team=[['Student','Assigned responsibilities'],['Ahmed Abdou','Database design, ERD, DDL schema, and office/car administration module.'],['Ahmed Mohamed Farghaly','Sample data (DML), customer management, registration/login, car listing and search module.'],['Ahmed Osama ElSayed','Reservation and payment workflows, SQL reports and report screens. All members share website integration, testing and final documentation.']]
+t=Table([[P(str(x),styles['Body2']) for x in row] for row in team],colWidths=[53*mm,112*mm],repeatRows=1)
+t.setStyle(TableStyle([('BACKGROUND',(0,0),(-1,0),HexColor('#183454')),('TEXTCOLOR',(0,0),(-1,0),colors.white),('GRID',(0,0),(-1,-1),0.45,HexColor('#d8e0ea')),('VALIGN',(0,0),(-1,-1),'TOP'),('ROWBACKGROUNDS',(0,1),(-1,-1),[colors.white,HexColor('#f5f7fa')]),('LEFTPADDING',(0,0),(-1,-1),8),('RIGHTPADDING',(0,0),(-1,-1),8),('TOPPADDING',(0,0),(-1,-1),7),('BOTTOMPADDING',(0,0),(-1,-1),5)]))
+story += [t,Spacer(1,8*mm),P('<b>Note:</b> Work is divided by primary ownership; all team members participate in integration, review and the project demonstration.',styles['Small2']),PageBreak()]
+
+story += [P('1. Project Overview',styles['H']),P('The Car Rental System stores and manages the information required by a rental company operating through multiple offices. It supports customer accounts, vehicle inventory, car search, reservations, pickup and return, payment records and management reports.',styles['Body2']),P('2. Implemented Features',styles['H'])]
+features=[['Feature','Implementation'],['Multiple offices','Offices table; each car is assigned to an office. Reservations store separate pickup and return offices.'],['Customer accounts','Customer registration and login using password_hash. Passwords are stored as hashes, not plain text.'],['Car registration/status','Admin can add cars and update their status (available, rented, out_of_service).'],['Car search','Website filters by make, maximum daily rate, city and rental date range. The database stores additional car specifications such as year, transmission, fuel type and seats.'],['Reservation','Logged-in customers can reserve a car. The system checks date overlap before inserting a reservation and calculates the estimated total.'],['Pickup and return','Admin updates reservation state to picked_up or completed. Actual pickup/return dates are recorded.'],['Payments','Customers can submit payment records; admin can update payment status. This academic demo does not process real card transactions.'],['Reports','SQL and website reports cover reservations by period, car status on a selected day, customer reservations and daily payments.']]
+t=Table([[P(str(x),styles['Body2']) for x in row] for row in features],colWidths=[43*mm,122*mm],repeatRows=1)
+t.setStyle(TableStyle([('BACKGROUND',(0,0),(-1,0),HexColor('#183454')),('TEXTCOLOR',(0,0),(-1,0),colors.white),('GRID',(0,0),(-1,-1),0.4,HexColor('#d8e0ea')),('VALIGN',(0,0),(-1,-1),'TOP'),('ROWBACKGROUNDS',(0,1),(-1,-1),[colors.white,HexColor('#f5f7fa')]),('LEFTPADDING',(0,0),(-1,-1),7),('RIGHTPADDING',(0,0),(-1,-1),7),('TOPPADDING',(0,0),(-1,-1),6),('BOTTOMPADDING',(0,0),(-1,-1),4)]))
+story += [t,P('3. Database Tables and Relationships',styles['H']),P('The database contains six tables: offices, customers, admin_users, cars, reservations and payments. Primary keys uniquely identify records. Foreign keys connect cars to offices, reservations to customers/cars/offices, and payments to reservations.',styles['Body2']),P('Main relationships:',styles['Body2']),P('• One office has many cars.<br/>• One customer can make many reservations.<br/>• One car can appear in many reservations over time.<br/>• Each reservation references one pickup office and one return office.<br/>• One reservation can have multiple payment records.',styles['Body2']),PageBreak()]
+
+story += [P('4. Website Screen Logic',styles['H'])]
+screens=[['Screen','Logic'],['Home / Car Search','Displays the service introduction and lets visitors browse cars or search using rental dates, make, price and city.'],['Customer Registration','Collects name, email, phone, driving-license number, address and password; validates required fields and stores a password hash.'],['Customer Login','Verifies the submitted password against the stored password hash and creates a customer session.'],['Car Listing','Reads car and office data from MySQL and displays the available inventory matching the selected filters.'],['Reservation','Requires customer login; accepts pickup/return dates and offices, checks overlapping active reservations, calculates the total and saves the reservation.'],['My Reservations / Payment','Shows the signed-in customer’s reservations. Payment submission creates a pending payment record; it is not a real payment gateway.'],['Admin Dashboard','Shows summary counts and recent reservations.'],['Admin Cars / Customers','Allows staff to add cars, update car status and view registered customers.'],['Admin Reservations','Allows staff to update reservation status and records actual pickup/return dates.'],['Admin Payments / Reports','Allows staff to review payment records and run reservation, car-status and daily-payment reports.']]
+t=Table([[P(str(x),styles['Body2']) for x in row] for row in screens],colWidths=[48*mm,117*mm],repeatRows=1)
+t.setStyle(TableStyle([('BACKGROUND',(0,0),(-1,0),HexColor('#183454')),('TEXTCOLOR',(0,0),(-1,0),colors.white),('GRID',(0,0),(-1,-1),0.4,HexColor('#d8e0ea')),('VALIGN',(0,0),(-1,-1),'TOP'),('ROWBACKGROUNDS',(0,1),(-1,-1),[colors.white,HexColor('#f5f7fa')]),('LEFTPADDING',(0,0),(-1,-1),7),('RIGHTPADDING',(0,0),(-1,-1),7),('TOPPADDING',(0,0),(-1,-1),6),('BOTTOMPADDING',(0,0),(-1,-1),4)]))
+story += [t,P('5. Testing Data and Demonstration',styles['H']),P('DML.sql inserts three offices, four customers, six cars, five reservations and six payment records. These sample records include different reservation states, car states, branches and payment states. The website can also create new customer accounts and reservations for live demonstration.',styles['Body2']),P('6. Installation and Execution',styles['H']),P('The application uses PHP 8+, MySQL 8+, HTML, CSS and JavaScript. For local demonstration, start Apache and MySQL in XAMPP, import DDL.sql followed by DML.sql through phpMyAdmin, configure database credentials in config.php, place the project folder under htdocs and open http://localhost/car_rental_project/.',styles['Body2']),P('Demo administrator: admin@carrental.local / Admin123! (change before any real deployment).',styles['Body2']),P('7. Scope and Limitations',styles['H']),P('The website is an academic local demo. Payment entries are recorded as pending and no real card/bank transaction is processed. For production deployment, additional security hardening, HTTPS, permission management, logging, backups and stronger concurrent-booking controls are required.',styles['Body2'])]
+
+def footer(canvas, doc):
+    canvas.saveState();canvas.setStrokeColor(HexColor('#d9e1ea'));canvas.line(18*mm,13*mm,192*mm,13*mm);canvas.setFont('Helvetica',8);canvas.setFillColor(HexColor('#718096'));canvas.drawString(18*mm,8*mm,'Car Rental System · Project Report');canvas.drawRightString(192*mm,8*mm,f'Page {doc.page}');canvas.restoreState()
+
+doc.build(story,onFirstPage=footer,onLaterPages=footer)
+print(out)
